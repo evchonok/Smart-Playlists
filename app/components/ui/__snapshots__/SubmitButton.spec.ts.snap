@@ -1,0 +1,15 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SubmitButton > matches the snapshot 1`] = `
+"<button class="centerItems buttonLink actionButton actionButton" draggable="false" type="submit">
+  <!--v-if--><span class="clamp text">Default slot content.</span>
+</button>"
+`;
+
+exports[`SubmitButton > when the fullWidth prop is set to true > matches the snapshot 1`] = `
+"<button class="centerItems buttonLink centerAll fullWidth actionButton actionButton" draggable="false" type="submit">
+  <!--v-if--><span class="clamp text">Default slot content.</span>
+</button>"
+`;
+
+exports[`SubmitButton > when the loading prop is set to true > matches the snapshot 1`] = `"<button class="centerItems buttonLink alignRight disabled actionButton actionButton" disabled="" draggable="false" type="submit"><span class="centerItems spinningLoader icon" fill="none" strokewidth="1" aria-hidden="true"><iconloader2 fill="none" size="24" strokewidth="1" class="icon"></iconloader2><span class="visuallyHidden">Loading...</span></span><span class="clamp text">Default slot content.</span></button>"`;

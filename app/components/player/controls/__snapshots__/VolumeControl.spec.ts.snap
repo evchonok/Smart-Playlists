@@ -1,0 +1,127 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`VolumeControl > matches the snapshot 1`] = `
+"<div class="centerItems volumeControl"><button class="centerItems buttonLink" draggable="false" type="button" title="Mute">
+    <iconvolume fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconvolume><span class="clamp text visuallyHidden">Mute</span>
+  </button>
+  <div class="centerItems smallFont volumeInputWrapper">
+    <div aria-disabled="false" aria-valuemax="1" aria-valuemin="0" aria-valuenow="1" class="inputRange" role="slider" style="--input-slider-height: 6px;" tabindex="0" aria-label="Volume" aria-valuetext="1 of 1">
+      <div class="centerItems slider">
+        <div class="progressWrapper">
+          <div class="progress" style="width: 0px;"></div>
+          <!--v-if-->
+        </div>
+        <div class="thumb" style="left: -6px;"></div>
+        <!--v-if-->
+      </div>
+    </div>
+    <p aria-hidden="" class="currentVolume">100</p>
+    <p class="visuallyHidden"> Volume at 100% </p>
+  </div>
+</div>"
+`;
+
+exports[`VolumeControl > when the isMuted value is true > matches the snapshot 1`] = `
+"<div class="centerItems volumeControl"><button class="centerItems buttonLink" draggable="false" type="button" title="Unmute">
+    <iconvolume fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconvolume><span class="clamp text visuallyHidden">Unmute</span>
+  </button>
+  <div class="centerItems smallFont volumeInputWrapper">
+    <div aria-disabled="false" aria-valuemax="1" aria-valuemin="0" aria-valuenow="1" class="inputRange" role="slider" style="--input-slider-height: 6px;" tabindex="0" aria-label="Volume" aria-valuetext="1 of 1">
+      <div class="centerItems slider">
+        <div class="progressWrapper">
+          <div class="progress" style="width: 0px;"></div>
+          <!--v-if-->
+        </div>
+        <div class="thumb" style="left: -6px;"></div>
+        <!--v-if-->
+      </div>
+    </div>
+    <p aria-hidden="" class="currentVolume">100</p>
+    <p class="visuallyHidden"> Volume at 100% </p>
+  </div>
+</div>"
+`;
+
+exports[`VolumeControl > when the volume value is 0 > matches the snapshot 1`] = `
+"<div class="centerItems volumeControl"><button class="centerItems buttonLink" draggable="false" type="button" title="Unmute">
+    <iconvolume3 fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconvolume3><span class="clamp text visuallyHidden">Unmute</span>
+  </button>
+  <div class="centerItems smallFont volumeInputWrapper">
+    <div aria-disabled="false" aria-valuemax="1" aria-valuemin="0" aria-valuenow="0" class="inputRange" role="slider" style="--input-slider-height: 6px;" tabindex="0" aria-label="Volume" aria-valuetext="0 of 1">
+      <div class="centerItems slider">
+        <div class="progressWrapper">
+          <div class="progress" style="width: 0px;"></div>
+          <!--v-if-->
+        </div>
+        <div class="thumb" style="left: -6px;"></div>
+        <!--v-if-->
+      </div>
+    </div>
+    <p aria-hidden="" class="currentVolume">0</p>
+    <p class="visuallyHidden"> Volume at 0% </p>
+  </div>
+</div>"
+`;
+
+exports[`VolumeControl > when the volume value is 0.1 > matches the snapshot 1`] = `
+"<div class="centerItems volumeControl"><button class="centerItems buttonLink" draggable="false" type="button" title="Unmute">
+    <iconvolume4 fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconvolume4><span class="clamp text visuallyHidden">Unmute</span>
+  </button>
+  <div class="centerItems smallFont volumeInputWrapper">
+    <div aria-disabled="false" aria-valuemax="1" aria-valuemin="0" aria-valuenow="0.1" class="inputRange" role="slider" style="--input-slider-height: 6px;" tabindex="0" aria-label="Volume" aria-valuetext="0.1 of 1">
+      <div class="centerItems slider">
+        <div class="progressWrapper">
+          <div class="progress" style="width: 0px;"></div>
+          <!--v-if-->
+        </div>
+        <div class="thumb" style="left: -6px;"></div>
+        <!--v-if-->
+      </div>
+    </div>
+    <p aria-hidden="" class="currentVolume">10</p>
+    <p class="visuallyHidden"> Volume at 10% </p>
+  </div>
+</div>"
+`;
+
+exports[`VolumeControl > when the volume value is 0.3 > matches the snapshot 1`] = `
+"<div class="centerItems volumeControl"><button class="centerItems buttonLink" draggable="false" type="button" title="Unmute">
+    <iconvolume2 fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconvolume2><span class="clamp text visuallyHidden">Unmute</span>
+  </button>
+  <div class="centerItems smallFont volumeInputWrapper">
+    <div aria-disabled="false" aria-valuemax="1" aria-valuemin="0" aria-valuenow="0.3" class="inputRange" role="slider" style="--input-slider-height: 6px;" tabindex="0" aria-label="Volume" aria-valuetext="0.3 of 1">
+      <div class="centerItems slider">
+        <div class="progressWrapper">
+          <div class="progress" style="width: 0px;"></div>
+          <!--v-if-->
+        </div>
+        <div class="thumb" style="left: -6px;"></div>
+        <!--v-if-->
+      </div>
+    </div>
+    <p aria-hidden="" class="currentVolume">30</p>
+    <p class="visuallyHidden"> Volume at 30% </p>
+  </div>
+</div>"
+`;
+
+exports[`VolumeControl > when the volume value is 0.6 > matches the snapshot 1`] = `
+"<div class="centerItems volumeControl"><button class="centerItems buttonLink" draggable="false" type="button" title="Unmute">
+    <iconvolume fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconvolume><span class="clamp text visuallyHidden">Unmute</span>
+  </button>
+  <div class="centerItems smallFont volumeInputWrapper">
+    <div aria-disabled="false" aria-valuemax="1" aria-valuemin="0" aria-valuenow="0.6" class="inputRange" role="slider" style="--input-slider-height: 6px;" tabindex="0" aria-label="Volume" aria-valuetext="0.6 of 1">
+      <div class="centerItems slider">
+        <div class="progressWrapper">
+          <div class="progress" style="width: 0px;"></div>
+          <!--v-if-->
+        </div>
+        <div class="thumb" style="left: -6px;"></div>
+        <!--v-if-->
+      </div>
+    </div>
+    <p aria-hidden="" class="currentVolume">60</p>
+    <p class="visuallyHidden"> Volume at 60% </p>
+  </div>
+</div>"
+`;

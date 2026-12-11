@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SelectableOption > matches the snapshot 1`] = `
+"<label class="selectableOption"><input class="visuallyHidden input" name="test" type="radio">
+  <div class="status">
+    <iconcheck fill="none" size="14" strokewidth="1"></iconcheck>
+  </div>
+  <div class="details">
+    <div class="smallFont strong title">title
+      <!--v-if-->
+    </div>
+    <!--v-if-->
+  </div>
+</label>"
+`;
+
+exports[`SelectableOption > when the selected prop is true > matches the snapshot 1`] = `
+"<label class="selectableOption"><input checked="" class="visuallyHidden input" name="test" type="radio">
+  <div class="status">
+    <iconcheck fill="none" size="14" strokewidth="1"></iconcheck>
+  </div>
+  <div class="details">
+    <div class="smallFont strong title">title
+      <!--v-if-->
+    </div>
+    <!--v-if-->
+  </div>
+</label>"
+`;

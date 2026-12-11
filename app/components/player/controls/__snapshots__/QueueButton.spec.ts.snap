@@ -1,0 +1,7 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`QueueButton > matches the snapshot 1`] = `
+"<button class="centerItems buttonLink" draggable="false" type="button" title="Open queue">
+  <iconlistdetails fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconlistdetails><span class="clamp text visuallyHidden"> Open queue </span>
+</button>"
+`;

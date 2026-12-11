@@ -1,0 +1,119 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SearchForm > matches the snapshot 1`] = `
+"<div class="searchForm">
+  <form novalidate="">
+    <div class="centerItems">
+      <div class="column inputField inputField"><label class="mBXS sentenceCase smallFont label visuallyHidden" for="search-input">query <span class="required">*</span></label><input id="search-input" autocomplete="off" class="interactionInput input inputField" placeholder="Enter query" required="" type="text">
+        <!--v-if-->
+      </div><button class="centerItems buttonLink buttonLink buttonLink" draggable="false" type="submit" title="Search">
+        <iconsearch fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconsearch><span class="clamp text visuallyHidden">Search</span>
+      </button>
+    </div>
+  </form>
+  <!--v-if-->
+  <!--v-if-->
+</div>"
+`;
+
+exports[`SearchForm > when form is valid > matches the snapshot 1`] = `
+"<div class="searchForm">
+  <form novalidate="">
+    <div class="centerItems">
+      <div class="column inputField inputField"><label class="mBXS sentenceCase smallFont label visuallyHidden" for="search-input">query <span class="required">*</span></label><input id="search-input" autocomplete="off" class="interactionInput input inputField" placeholder="Enter query" required="" type="text">
+        <!--v-if-->
+      </div><button class="centerItems buttonLink buttonLink buttonLink" draggable="false" type="submit" title="Search">
+        <iconsearch fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconsearch><span class="clamp text visuallyHidden">Search</span>
+      </button>
+    </div>
+  </form>
+  <!--v-if-->
+  <!--v-if-->
+</div>"
+`;
+
+exports[`SearchForm > when the SearchSuggestions component emits the close event > matches the snapshot 1`] = `
+"<div class="searchForm">
+  <form novalidate="">
+    <div class="centerItems">
+      <div class="column inputField inputField"><label class="mBXS sentenceCase smallFont label visuallyHidden" for="search-input">query <span class="required">*</span></label><input id="search-input" autocomplete="off" class="interactionInput input inputField" placeholder="Enter query" required="" type="text">
+        <!--v-if-->
+      </div><button class="centerItems buttonLink buttonLink buttonLink" draggable="false" type="submit" title="Search">
+        <iconsearch fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconsearch><span class="clamp text visuallyHidden">Search</span>
+      </button>
+    </div>
+  </form>
+  <div class="searchSuggestions slide-down-enter-from slide-down-leave-from slide-down-leave-active">
+    <div class="centerItems spaceBetween">
+      <div></div>
+      <div class="centerItems"><button class="centerItems buttonLink" draggable="false" type="button" title="Close search suggestions">
+          <iconx fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconx><span class="clamp text visuallyHidden"> Close </span>
+        </button></div>
+    </div><span class="centerItems spinningLoader centerAll loader"><iconloader2 fill="none" size="24" strokewidth="1" class="icon"></iconloader2><span class="visuallyHidden">Loading...</span></span>
+  </div>
+  <!--v-if-->
+  <!--v-if-->
+</div>"
+`;
+
+exports[`SearchForm > when the esc key is pressed > matches the snapshot 1`] = `
+"<div class="searchForm">
+  <form novalidate="">
+    <div class="centerItems">
+      <div class="column inputField inputField"><label class="mBXS sentenceCase smallFont label visuallyHidden" for="search-input">query <span class="required">*</span></label><input id="search-input" autocomplete="off" class="interactionInput input inputField" placeholder="Enter query" required="" type="text">
+        <!--v-if-->
+      </div><button class="centerItems buttonLink buttonLink buttonLink" draggable="false" type="submit" title="Searching..."><span class="centerItems spinningLoader icon" fill="none" strokewidth="1" aria-hidden="true"><iconloader2 fill="none" size="24" strokewidth="1" class="icon"></iconloader2><span class="visuallyHidden">Loading...</span></span><span class="clamp text visuallyHidden">Searching...</span></button>
+    </div>
+  </form>
+  <div class="searchSuggestions slide-down-enter-from slide-down-leave-from slide-down-leave-active">
+    <div class="centerItems spaceBetween">
+      <div></div>
+      <div class="centerItems"><button class="centerItems buttonLink" draggable="false" type="button" title="Close search suggestions">
+          <iconx fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconx><span class="clamp text visuallyHidden"> Close </span>
+        </button></div>
+    </div><span class="centerItems spinningLoader centerAll loader"><iconloader2 fill="none" size="24" strokewidth="1" class="icon"></iconloader2><span class="visuallyHidden">Loading...</span></span>
+  </div>
+  <!--v-if-->
+  <!--v-if-->
+</div>"
+`;
+
+exports[`SearchForm > when the query value changes to a value with at least 2 characters > matches the snapshot 1`] = `
+"<div class="searchForm">
+  <form novalidate="">
+    <div class="centerItems">
+      <div class="column inputField inputField"><label class="mBXS sentenceCase smallFont label visuallyHidden" for="search-input">query <span class="required">*</span></label><input id="search-input" autocomplete="off" class="interactionInput input inputField" placeholder="Enter query" required="" type="text">
+        <!--v-if-->
+      </div><button class="centerItems buttonLink buttonLink buttonLink" draggable="false" type="submit" title="Search">
+        <iconsearch fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconsearch><span class="clamp text visuallyHidden">Search</span>
+      </button>
+    </div>
+  </form>
+  <div class="searchSuggestions slide-down-enter-from slide-down-enter-active">
+    <div class="centerItems spaceBetween">
+      <div></div>
+      <div class="centerItems"><button class="centerItems buttonLink" draggable="false" type="button" title="Close search suggestions">
+          <iconx fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconx><span class="clamp text visuallyHidden"> Close </span>
+        </button></div>
+    </div>
+    <div class="centerAll noResultsFound"> No results found </div>
+  </div>
+  <div class="backdrop"></div>
+</div>"
+`;
+
+exports[`SearchForm > when the query value changes to a value with less than 2 characters > matches the snapshot 1`] = `
+"<div class="searchForm">
+  <form novalidate="">
+    <div class="centerItems">
+      <div class="column inputField inputField"><label class="mBXS sentenceCase smallFont label visuallyHidden" for="search-input">query <span class="required">*</span></label><input id="search-input" autocomplete="off" class="interactionInput input inputField" placeholder="Enter query" required="" type="text">
+        <!--v-if-->
+      </div><button class="centerItems buttonLink buttonLink buttonLink" draggable="false" type="submit" title="Search">
+        <iconsearch fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconsearch><span class="clamp text visuallyHidden">Search</span>
+      </button>
+    </div>
+  </form>
+  <!--v-if-->
+  <!--v-if-->
+</div>"
+`;

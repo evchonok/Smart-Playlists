@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`NoMediaMessage > matches the snapshot 1`] = `
+"<div class="column centerAll noMediaMessage">
+  <iconcircleplus fill="none" size="50" strokewidth="1"></iconcircleplus>
+  <p>Message</p>
+</div>"
+`;

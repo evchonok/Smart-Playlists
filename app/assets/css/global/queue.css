@@ -1,0 +1,13 @@
+.queueWrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  width: var(--width-height-100);
+  height: var(--width-height-100);
+  overflow: auto;
+  background-color: var(--background-color);
+}
+
+.queueAction {
+  padding: var(--space-16);
+}

@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`QueueList > matches the snapshot 1`] = `
+"<section class="queueWrapper">
+  <div class="centerAll"><button class="centerItems buttonLink centerAll fullWidth queueAction queueAction" draggable="false" type="button" title="Close queue list">
+      <iconchevrondown fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconchevrondown><span class="clamp text visuallyHidden"> Close queue list </span>
+    </button></div>
+  <div class="spaceBetween">
+    <div></div><button class="centerItems buttonLink" draggable="false" type="button" title="Clear queue">
+      <icontrash fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></icontrash><span class="clamp text visuallyHidden"> Clear queue </span>
+    </button>
+  </div>
+  <h2>Queue (0)</h2>
+  <div class="column centerAll noMediaMessage mBXL">
+    <iconmusic fill="none" size="50" strokewidth="1"></iconmusic>
+    <p>No tracks found.</p>
+  </div>
+</section>"
+`;

@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`KeyboardShortcuts > matches the snapshot 1`] = `
+"<div class="shortcutList">
+  <p class="note"> Shortcuts are ignored while focus is on an input, button, link, or other control (or while a modal is open). Focus away from any control before using a shortcut. </p>
+  <div class="categories">
+    <div class="mBM category">
+      <h3 class="mBM categoryTitle">Test</h3>
+      <ul class="list">
+        <li class="spaceBetween item">
+          <p>Description 1</p>
+          <p class="visuallyHidden">Help text 1</p>
+          <div class="keys" title="Help text 1"><code class="key">Any</code><code class="key">Key</code></div>
+        </li>
+      </ul>
+    </div>
+    <div class="mBM category">
+      <h3 class="mBM categoryTitle">Test1</h3>
+      <ul class="list">
+        <li class="spaceBetween item">
+          <p>Description 2</p>
+          <p class="visuallyHidden">Help text 2</p>
+          <div class="keys" title="Help text 2"><code class="key">Key</code></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>"
+`;

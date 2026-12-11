@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`HeaderSeeAllLink > matches the snapshot 1`] = `
+"<div class="centerItems spaceBetween">
+  <h2 class="header"><a draggable="false">Default slot content.<iconchevronsright fill="none" size="18" strokewidth="1" class="moreIcon"></iconchevronsright></a></h2>
+  <div class="centerItems"><a class="mobileOnly link" draggable="false"> See all </a></div>
+</div>"
+`;

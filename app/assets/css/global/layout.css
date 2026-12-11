@@ -1,0 +1,96 @@
+.layoutItem {
+  position: relative;
+
+  &:focus,
+  &:focus-within {
+    .layoutItemHoverActions {
+      --item-hover-actions-opacity: 1;
+      --item-hover-actions-z-index: 10;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      .layoutItemHoverActions {
+        --item-hover-actions-opacity: 1;
+        --item-hover-actions-z-index: 10;
+      }
+    }
+  }
+}
+
+.layoutItemImageWrapper {
+  position: relative;
+}
+
+.layoutItemActions {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  width: var(--width-height-100);
+  padding: var(--default-space);
+  transition: opacity var(--transition);
+}
+
+.layoutItemActionsEnd {
+  justify-content: flex-end;
+}
+
+.layoutItemHoverActions {
+  --item-hover-actions-opacity: 0;
+  --item-hover-actions-z-index: -2;
+
+  z-index: var(--item-hover-actions-z-index);
+  opacity: var(--item-hover-actions-opacity);
+}
+
+.layoutImage {
+  @extend .mBS;
+}
+
+.layoutLink {
+  @extend .link;
+}
+
+.layoutDropdownMenu {
+  position: absolute;
+  inset: 0 0 auto auto;
+  padding: var(--default-space);
+}
+
+.listLayout {
+  .layoutItem {
+    @extend .trackRow;
+
+    gap: var(--space-8);
+    align-items: center;
+    padding: var(--default-space);
+  }
+
+  .layoutImage {
+    --track-width-height: var(--track-width-height-default);
+
+    flex: 1;
+    width: var(--width-height-100);
+    min-width: var(--track-width-height);
+    max-width: var(--track-width-height);
+    max-height: var(--track-width-height);
+    aspect-ratio: 1;
+    padding: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+    border-radius: var(--border-radius-medium);
+  }
+
+  .layoutDropdownMenu {
+    position: unset;
+    padding: 0;
+    margin-left: auto;
+    opacity: 1;
+  }
+
+  .hideOnListLayout {
+    display: none;
+  }
+}

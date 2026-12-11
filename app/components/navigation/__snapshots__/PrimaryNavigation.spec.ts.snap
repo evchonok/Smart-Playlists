@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`PrimaryNavigation > matches the snapshot 1`] = `
+"<ul class="mBM">
+  <li class="mBM">
+    <p class="strong mBM sidebarTitle">Browse</p>
+    <ul>
+      <li class=""><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Discover">
+          <iconcompass fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconcompass><span class="clamp text">Discover</span>
+        </a></li>
+      <li class=""><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Podcasts">
+          <iconbrandapplepodcast fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconbrandapplepodcast><span class="clamp text">Podcasts</span>
+        </a></li>
+      <li class=""><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Radio Stations">
+          <iconradio fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconradio><span class="clamp text">Radio Stations</span>
+        </a></li>
+      <li class="isDroppable"><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Queue">
+          <iconlistdetails fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconlistdetails><span class="clamp text">Queue</span>
+        </a></li>
+      <li class=""><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Bookmarks">
+          <iconbookmark fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconbookmark><span class="clamp text">Bookmarks</span>
+        </a></li>
+    </ul>
+  </li>
+  <li class="mBM">
+    <p class="strong mBM sidebarTitle">Your library</p>
+    <ul>
+      <li class=""><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Albums">
+          <icondisc fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></icondisc><span class="clamp text">Albums</span>
+        </a></li>
+      <li class=""><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Artists">
+          <iconusers fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconusers><span class="clamp text">Artists</span>
+        </a></li>
+      <li class=""><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Playlists">
+          <iconplaylist fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconplaylist><span class="clamp text">Playlists</span>
+        </a></li>
+      <li class=""><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Favourites">
+          <iconheart fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconheart><span class="clamp text">Favourites</span>
+        </a></li>
+      <li class=""><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Genres">
+          <iconwaveform fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconwaveform><span class="clamp text">Genres</span>
+        </a></li>
+    </ul>
+  </li>
+</ul>"
+`;

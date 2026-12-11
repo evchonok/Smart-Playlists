@@ -1,0 +1,7 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`MusicLogo > matches the snapshot 1`] = `
+"<a class="centerItems buttonLink" draggable="false" title="Home">
+  <iconwaveform fill="none" size="32" strokewidth="1" aria-hidden="true" class="icon"></iconwaveform><span class="clamp text visuallyHidden"> Home </span>
+</a>"
+`;
