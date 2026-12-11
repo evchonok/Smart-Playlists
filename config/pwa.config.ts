@@ -192,6 +192,11 @@ export function createPWAConfig(
               /^https?:\/\/.*(\/getCoverArt|\.(png|jpg|jpeg|svg|gif|webp))(\?.*)?$/i,
           },
           {
+            handler: 'NetworkOnly',
+            urlPattern: ({ request, url }) =>
+              request.cache === 'no-store' && /\/rest\//i.test(url.pathname),
+          },
+          {
             handler: 'NetworkFirst',
             options: {
               cacheableResponse: {

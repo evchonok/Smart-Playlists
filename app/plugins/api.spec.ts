@@ -36,6 +36,12 @@ describe('api plugin', () => {
         }),
       ).toThrow(DEFAULT_ERROR_MESSAGE);
     });
+
+    it('preserves the HTTP status when the server returns no response body', () => {
+      expect(() => onResponseCallback({ response: { status: 501 } })).toThrow(
+        expect.objectContaining({ statusCode: 501 }),
+      );
+    });
   });
 
   describe('when the response data has a subsonic-response key', () => {

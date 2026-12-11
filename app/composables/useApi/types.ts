@@ -12,7 +12,9 @@ export interface AlbumID3 {
   genres?: AlbumBaseGenre[];
   id: string;
   name: string;
+  originalReleaseDate?: ItemDate;
   playCount?: number;
+  releaseDate?: ItemDate;
   songCount: number;
   starred?: Date;
   year?: number;
@@ -104,6 +106,7 @@ export interface Base {
   path?: string;
   peakValue?: number;
   playCount?: number;
+  played?: string;
   replayGain?: number | ReplayGainData;
   size?: number;
   starred?: Date;
@@ -206,6 +209,12 @@ export interface InternetRadioStation {
 
 export interface InternetRadioStations {
   internetRadioStation?: InternetRadioStation[];
+}
+
+export interface ItemDate {
+  day?: number;
+  month?: number;
+  year?: number;
 }
 
 export interface JukeboxPlaylist extends JukeboxStatus {
