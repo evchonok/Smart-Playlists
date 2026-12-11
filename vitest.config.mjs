@@ -34,6 +34,10 @@ export default defineVitestConfig({
     environment: 'nuxt',
     environmentOptions: {
       nuxt: {
+        overrides: {
+          // Service workers belong to the browser. App tests mock the injected $pwa state.
+          pwa: { client: { registerPlugin: false } },
+        },
         rootDir: import.meta.dirname,
       },
     },
