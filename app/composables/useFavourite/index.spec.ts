@@ -38,6 +38,25 @@ describe('useFavourite', () => {
     expect(composable.favouriteIds.value).toEqual({});
   });
 
+  it('invalidates the smart playlist catalog only after a successful change', async () => {
+    const revision = useState(STATE_KEYS.smartPlaylistCatalogRevision, () => 0);
+    const initial = revision.value;
+    const favourite = { id: 'revision-test', type: MEDIA_TYPE.track };
+    fetchDataMock.mockResolvedValueOnce({
+      data: null,
+      error: new Error('Failed'),
+    });
+
+    await composable.addFavourite(favourite);
+    expect(revision.value).toBe(initial);
+
+    fetchDataMock.mockResolvedValue({ data: null });
+    await composable.addFavourite(favourite);
+    await composable.removeFavourite(favourite);
+    composable.resetFavourites();
+    expect(revision.value).toBe(initial + 2);
+  });
+
   describe('when the getFavourites function is called', () => {
     describe('when fetchData response returns null', () => {
       beforeEach(async () => {

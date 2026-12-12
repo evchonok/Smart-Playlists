@@ -35,6 +35,19 @@ describe('useMediaLibrary', () => {
     composable = useMediaLibrary();
   });
 
+  it('invalidates the smart playlist catalog after a successful scrobble', async () => {
+    const revision = useState(STATE_KEYS.smartPlaylistCatalogRevision, () => 0);
+    const initial = revision.value;
+    fetchDataMock.mockResolvedValueOnce({ data: null });
+
+    await composable.scrobble('failed');
+    expect(revision.value).toBe(initial);
+
+    fetchDataMock.mockResolvedValueOnce({ data: { status: 'ok' } });
+    await composable.scrobble('played');
+    expect(revision.value).toBe(initial + 1);
+  });
+
   describe('when the downloadTrack function is called', () => {
     describe('when the track does not have a streamUrlId property', () => {
       beforeEach(() => {

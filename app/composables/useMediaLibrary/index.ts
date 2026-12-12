@@ -1,6 +1,10 @@
 export function useMediaLibrary() {
   const { fetchData, getDownloadUrl } = useAPI();
   const { addSuccessSnack } = useSnack();
+  const catalogRevision = useState(
+    STATE_KEYS.smartPlaylistCatalogRevision,
+    () => 0,
+  );
 
   async function startScan() {
     const { data: startScanData } = await fetchData('/startScan');
@@ -85,13 +89,15 @@ export function useMediaLibrary() {
     return getMusicFolders();
   }
 
-  /* istanbul ignore next -- @preserve */
   async function scrobble(id: string) {
-    await fetchData('/scrobble', {
+    const { data } = await fetchData('/scrobble', {
       query: {
         id,
       },
     });
+    if (data) {
+      catalogRevision.value++;
+    }
   }
 
   return {

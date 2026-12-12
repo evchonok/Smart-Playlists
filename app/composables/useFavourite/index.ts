@@ -1,6 +1,10 @@
 export function useFavourite() {
   const { fetchData } = useAPI();
   const { updateTrackFavourite } = useQueue();
+  const catalogRevision = useState(
+    STATE_KEYS.smartPlaylistCatalogRevision,
+    () => 0,
+  );
 
   const favourites = useState<AllMedia>(
     STATE_KEYS.favourites,
@@ -41,6 +45,7 @@ export function useFavourite() {
     }
 
     setFavouriteId(params.id);
+    catalogRevision.value++;
     getFavourites();
   }
 
@@ -59,6 +64,7 @@ export function useFavourite() {
     }
 
     setFavouriteId(params.id, false);
+    catalogRevision.value++;
     getFavourites();
   }
 

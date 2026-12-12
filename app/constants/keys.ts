@@ -53,6 +53,7 @@ export const STATE_KEYS = {
   showRadioStations: 'show-radio-stations',
   sidebarCollapsed: 'sidebar-collapsed',
   sidebarWidth: 'sidebar-width',
+  smartPlaylistCatalogRevision: 'smart-playlists:catalog-revision',
   snacks: 'snacks',
   sortableIsDragging: 'sortable-is-dragging',
   streamBitrate: 'stream-bitrate',
