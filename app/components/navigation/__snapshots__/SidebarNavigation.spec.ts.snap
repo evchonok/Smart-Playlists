@@ -59,6 +59,16 @@ exports[`SidebarNavigation > matches the snapshot 1`] = `
           <iconplaylistadd fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconplaylistadd><span class="clamp text"> Add playlist </span>
         </button></li>
     </ul>
+    <ul class="mBM">
+      <li>
+        <p class="strong mBM sidebarTitle">Smart Playlists</p>
+        <ul>
+          <li><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Manage Smart Playlists">
+              <iconsparkles fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconsparkles><span class="clamp text">Manage Smart Playlists</span>
+            </a></li>
+        </ul>
+      </li>
+    </ul>
   </nav>
 </div>"
 `;
@@ -121,6 +131,16 @@ exports[`SidebarNavigation > when collapsed is true > matches the snapshot 1`] =
       <li><button class="centerItems buttonLink centerAll fullWidth sidebarLink sidebarLink" draggable="false" type="button" title="Add playlist">
           <iconplaylistadd fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconplaylistadd><span class="clamp text visuallyHidden"> Add playlist </span>
         </button></li>
+    </ul>
+    <ul class="mBM">
+      <li>
+        <p class="strong mBM sidebarTitle visuallyHidden">Smart Playlists</p>
+        <ul>
+          <li><a exactactiveclass="sidebarCurrentLink" class="centerItems buttonLink sidebarLink sidebarLink" draggable="false" title="Manage Smart Playlists">
+              <iconsparkles fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconsparkles><span class="clamp text visuallyHidden">Manage Smart Playlists</span>
+            </a></li>
+        </ul>
+      </li>
     </ul>
   </nav>
 </div>"

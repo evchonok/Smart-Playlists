@@ -31,6 +31,7 @@ const { drop } = useDragAndDrop();
         :icon="item.icon"
         :title="item.title"
         :to="item.to"
+        @dragover="item.isDroppable && $event.preventDefault()"
         @drop="drop(QUEUE_ID, $event)"
       />
     </NavigationItem>

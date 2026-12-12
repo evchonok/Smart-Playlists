@@ -3,6 +3,7 @@ import ButtonLink from '@/components/ui/ButtonLink.vue';
 
 defineProps<{
   collapsed: boolean;
+  draggable?: boolean;
   icon: Icon;
   title: string;
   to: ToProp;
@@ -14,6 +15,7 @@ defineProps<{
     <ButtonLink
       is="nuxt-link"
       class="sidebarLink"
+      :draggable
       exactActiveClass="sidebarCurrentLink"
       :icon
       :showText="!collapsed"

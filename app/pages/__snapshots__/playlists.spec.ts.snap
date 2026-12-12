@@ -5,7 +5,9 @@ exports[`playlists > matches the snapshot 1`] = `
   <h1>Playlists</h1>
   <div class="centerItems"><button class="centerItems buttonLink" draggable="false" type="button" id="refresh-data-button" title="Refresh page data">
       <iconrefresh fill="none" size="32" strokewidth="1" aria-hidden="true" class="icon"></iconrefresh><span class="clamp text visuallyHidden">Refresh page data</span>
-    </button><button class="centerItems buttonLink" draggable="false" type="button" title="Add playlist">
+    </button><a class="centerItems buttonLink" draggable="false" title="Smart Playlists">
+      <iconsparkles fill="none" size="24" strokewidth="1" aria-hidden="true" class="icon"></iconsparkles><span class="clamp text"> Smart Playlists </span>
+    </a><button class="centerItems buttonLink" draggable="false" type="button" title="Add playlist">
       <iconcircleplus fill="none" size="32" strokewidth="1" aria-hidden="true" class="icon"></iconcircleplus><span class="clamp text visuallyHidden"> Add playlist </span>
     </button></div>
 </div>

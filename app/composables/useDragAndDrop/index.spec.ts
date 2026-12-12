@@ -89,6 +89,12 @@ const findClosestElementMock = vi.hoisted(() => vi.fn());
 mockNuxtImport('findClosestElement', () => findClosestElementMock);
 
 const { addTracksToQueueMock } = useAudioPlayerMock();
+const openSmartPlaylistMock = vi.hoisted(() => vi.fn());
+
+mockNuxtImport('useSmartPlaylist', () => () => ({
+  catalogError: ref(null),
+  openPlaylist: openSmartPlaylistMock,
+}));
 
 const mediaMock = getFormattedQueueTracksMock()[0];
 
@@ -97,6 +103,41 @@ describe('useDragAndDrop', () => {
 
   beforeAll(() => {
     composable = useDragAndDrop();
+  });
+
+  it('resolves a smart playlist from its ID and queues its tracks in order', async () => {
+    vi.clearAllMocks();
+    openSmartPlaylistMock.mockResolvedValue([
+      { song: { id: 'one', title: 'One' } },
+      { song: { id: 'two', title: 'Two' } },
+    ]);
+    const event = createDropDragEvent(true, 'smart-id');
+    Object.assign(event.dataTransfer!, {
+      types: [DATA_TRANSFER_SMART_PLAYLIST_ID],
+    });
+
+    await composable.drop(QUEUE_ID, event);
+
+    expect(openSmartPlaylistMock).toHaveBeenCalledWith('smart-id');
+    expect(addTracksToQueueMock).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 'one' }),
+      expect.objectContaining({ id: 'two' }),
+    ]);
+    expect(addToPlaylistMock).not.toHaveBeenCalled();
+    vi.clearAllMocks();
+  });
+
+  it('ignores a smart playlist dropped on a regular playlist', async () => {
+    const event = createDropDragEvent(true, 'smart-id');
+    Object.assign(event.dataTransfer!, {
+      types: [DATA_TRANSFER_SMART_PLAYLIST_ID],
+    });
+
+    await composable.drop('regular-id', event);
+
+    expect(openSmartPlaylistMock).not.toHaveBeenCalled();
+    expect(addToPlaylistMock).not.toHaveBeenCalled();
+    vi.clearAllMocks();
   });
 
   describe('when the drop function is called', () => {

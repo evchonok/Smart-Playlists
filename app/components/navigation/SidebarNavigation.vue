@@ -4,6 +4,7 @@ import ButtonLink from '@/components/ui/ButtonLink.vue';
 
 import PlaylistNavigation from './PlaylistNavigation.vue';
 import PrimaryNavigation from './PrimaryNavigation.vue';
+import SmartPlaylistNavigation from './SmartPlaylistNavigation.vue';
 
 defineProps<{
   navigation: NavigationGroup[];
@@ -50,6 +51,7 @@ const buttonProps = computed(() => ({
         :playlists
         @addPlaylist="addPlaylistModal"
       />
+      <SmartPlaylistNavigation :collapsed />
     </nav>
   </div>
 </template>

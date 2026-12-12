@@ -1,4 +1,5 @@
 export const DATA_TRANSFER_MEDIA_ID = 'application/x-media';
+export const DATA_TRANSFER_SMART_PLAYLIST_ID = 'application/x-smart-playlist';
 export const QUEUE_ID = 'for-queue';
 export const IMAGE_HEIGHT_WIDTH = 45;
 export const TRANSFORM_SPEED = 300;

@@ -1,8 +1,10 @@
 export function useDragAndDrop() {
   const route = useRoute();
+  const nuxtApp = useNuxtApp();
   const { getMediaTracks } = useMediaTracks();
   const { addToPlaylist } = usePlaylist();
   const { addTracksToQueue } = useAudioPlayer();
+  const { addErrorSnack } = useSnack();
 
   const draggedElement = ref<HTMLElement | null>(null);
   const clonedElement = ref<HTMLElement | null>(null);
@@ -193,6 +195,28 @@ export function useDragAndDrop() {
     target?.classList.remove(DRAG_AND_DROP_CLASS_NAMES.validDropZone);
 
     if (!target?.classList.contains(DRAG_AND_DROP_CLASS_NAMES.isDroppable)) {
+      return;
+    }
+
+    const smartPlaylistId = event.dataTransfer?.types?.includes(
+      DATA_TRANSFER_SMART_PLAYLIST_ID,
+    )
+      ? event.dataTransfer.getData(DATA_TRANSFER_SMART_PLAYLIST_ID)
+      : undefined;
+    if (smartPlaylistId) {
+      if (dropId !== QUEUE_ID) return;
+      const { error, tracks } = await nuxtApp.runWithContext(async () => {
+        const store = useSmartPlaylist();
+        const tracks = await store.openPlaylist(smartPlaylistId);
+        return { error: store.catalogError.value, tracks };
+      });
+      if (tracks?.length) {
+        await addTracksToQueue(
+          tracks.map(({ song }, index) => formatTrack(song, index)),
+        );
+      } else if (!tracks && error) {
+        addErrorSnack(error);
+      }
       return;
     }
 

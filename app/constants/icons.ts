@@ -54,6 +54,7 @@ export const ICONS = {
   sidebarExpanded: 'IconLayoutSidebarLeftCollapse',
   skipBack: 'IconPlayerSkipBack',
   skipForward: 'IconPlayerSkipForward',
+  smartPlaylist: 'IconSparkles',
   sortAsc: 'IconArrowUp',
   sortDesc: 'IconArrowDown',
   sortMenu: 'IconAdjustmentsHorizontal',

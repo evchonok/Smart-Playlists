@@ -4,6 +4,7 @@ import BaseIcon from '@/components/ui/BaseIcon.vue';
 const props = withDefaults(
   defineProps<{
     disabled?: boolean;
+    draggable?: boolean;
     fullWidth?: boolean;
     icon?: Component | Icon;
     iconFill?: string;
@@ -16,6 +17,7 @@ const props = withDefaults(
   }>(),
   {
     disabled: undefined,
+    draggable: false,
     icon: undefined,
     iconFill: undefined,
     iconPosition: 'left',
@@ -44,7 +46,7 @@ const isComponent =
       },
     ]"
     :disabled
-    draggable="false"
+    :draggable
     :type
     v-bind="$attrs"
   >

@@ -62,6 +62,16 @@ useHead({
       <RefreshButton :status @refresh="refresh" />
 
       <ButtonLink
+        is="nuxt-link"
+        :icon="ICONS.smartPlaylist"
+        showText
+        title="Smart Playlists"
+        to="/smart-playlists"
+      >
+        Smart Playlists
+      </ButtonLink>
+
+      <ButtonLink
         ref="addPlaylistButton"
         :icon="ICONS.add"
         iconSize="large"
