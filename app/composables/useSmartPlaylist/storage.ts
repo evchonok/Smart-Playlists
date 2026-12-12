@@ -18,6 +18,9 @@ export interface SmartPlaylistInput {
 }
 
 export const SMART_PLAYLIST_VERSION = 1;
+export const MAX_SMART_PLAYLIST_IMPORT_BYTES = 1_048_576;
+export const MAX_SMART_PLAYLIST_IMPORT_COUNT = 250;
+export const MAX_SMART_PLAYLIST_IMPORT_RULES = 200;
 
 export function getSmartPlaylistStorageKey(
   server: null | string | undefined,
@@ -62,27 +65,56 @@ export function parseSmartPlaylist(value: unknown): SmartPlaylist | undefined {
   };
 }
 
+export function readSmartPlaylistImport(raw: string): SmartPlaylist[] {
+  checkTransferSize(raw);
+  return readDocument(raw, true);
+}
+
 export function readSmartPlaylistStorage(raw: null | string): SmartPlaylist[] {
   if (raw === null) return [];
+  return readDocument(raw);
+}
 
-  const document: unknown = JSON.parse(raw);
-  if (
-    !isRecord(document) ||
-    document.version !== SMART_PLAYLIST_VERSION ||
-    !Array.isArray(document.playlists)
-  ) {
-    throw new Error('Unsupported or invalid smart playlist storage.');
+export function writeSmartPlaylistDocument(
+  playlists: readonly SmartPlaylist[],
+): string {
+  return JSON.stringify({ playlists, version: SMART_PLAYLIST_VERSION });
+}
+
+export function writeSmartPlaylistExport(
+  playlists: readonly SmartPlaylist[],
+): string {
+  checkTransferCount(playlists.length);
+  for (const playlist of playlists) checkTransferRules(playlist.query.rules);
+  const document = writeSmartPlaylistDocument(playlists);
+  checkTransferSize(document);
+  return document;
+}
+
+function checkTransferCount(count: number) {
+  if (count > MAX_SMART_PLAYLIST_IMPORT_COUNT) {
+    throw new Error(
+      `A smart playlist file may contain at most ${MAX_SMART_PLAYLIST_IMPORT_COUNT} smart playlists.`,
+    );
   }
+}
 
-  const seen = new Set<string>();
-  return document.playlists.map((value: unknown) => {
-    const playlist = parseSmartPlaylist(value);
-    if (!playlist || seen.has(playlist.id)) {
-      throw new Error('Invalid or duplicate smart playlist configuration.');
-    }
-    seen.add(playlist.id);
-    return playlist;
-  });
+function checkTransferRules(root: SmartRule) {
+  if (exceedsRuleLimit(root)) {
+    throw new Error(
+      `A transferred smart playlist may contain at most ${MAX_SMART_PLAYLIST_IMPORT_RULES} rule nodes.`,
+    );
+  }
+}
+
+function checkTransferSize(raw: string) {
+  if (
+    typeof raw !== 'string' ||
+    raw.length > MAX_SMART_PLAYLIST_IMPORT_BYTES ||
+    new TextEncoder().encode(raw).byteLength > MAX_SMART_PLAYLIST_IMPORT_BYTES
+  ) {
+    throw new Error('A smart playlist file must be text no larger than 1 MiB.');
+  }
 }
 
 function copyGroup(group: SmartRuleGroup): SmartRuleGroup {
@@ -124,6 +156,43 @@ function copyRule(rule: SmartRule): SmartRule {
   } as SmartRule;
 }
 
+function exceedsRuleLimit(root: SmartRule): boolean {
+  let remaining = MAX_SMART_PLAYLIST_IMPORT_RULES;
+  function exceeds(rule: SmartRule): boolean {
+    remaining--;
+    return remaining < 0 || (rule.type === 'group' && rule.rules.some(exceeds));
+  }
+  return exceeds(root);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function readDocument(raw: string, isImport = false): SmartPlaylist[] {
+  let document: unknown;
+  try {
+    document = JSON.parse(raw);
+  } catch {
+    throw new Error('The smart playlist document is not valid JSON.');
+  }
+  if (
+    !isRecord(document) ||
+    document.version !== SMART_PLAYLIST_VERSION ||
+    !Array.isArray(document.playlists)
+  ) {
+    throw new Error('Unsupported or invalid smart playlist document.');
+  }
+  if (isImport) checkTransferCount(document.playlists.length);
+
+  const seen = new Set<string>();
+  return document.playlists.map((value: unknown) => {
+    const playlist = parseSmartPlaylist(value);
+    if (!playlist || seen.has(playlist.id)) {
+      throw new Error('Invalid or duplicate smart playlist configuration.');
+    }
+    if (isImport) checkTransferRules(playlist.query.rules);
+    seen.add(playlist.id);
+    return playlist;
+  });
 }

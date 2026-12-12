@@ -1,6 +1,9 @@
 import { effectScope, readonly, ref, shallowRef, watch } from 'vue';
 
-import type { SmartRule } from '../../utils/smartPlaylist/types';
+import type {
+  SmartPlaylistQuery,
+  SmartRule,
+} from '../../utils/smartPlaylist/types';
 import type { SmartCatalogTrack } from '../useSmartPlaylistCatalog';
 import type { SmartPlaylist, SmartPlaylistInput } from './storage';
 
@@ -8,14 +11,16 @@ import { evaluateSmartPlaylist } from '../../utils/smartPlaylist';
 import {
   getSmartPlaylistStorageKey,
   parseSmartPlaylist,
+  readSmartPlaylistImport,
   readSmartPlaylistStorage,
-  SMART_PLAYLIST_VERSION,
+  writeSmartPlaylistDocument,
+  writeSmartPlaylistExport,
 } from './storage';
 
 interface CatalogSnapshot {
   includeReleaseDates: boolean;
   revision: number;
-  tracks: SmartCatalogTrack[];
+  tracks: readonly SmartCatalogTrack[];
 }
 
 interface PendingCatalog {
@@ -44,6 +49,13 @@ export function useSmartPlaylist() {
   const store = createStore(nuxtApp);
   stores.set(nuxtApp, store);
   return store;
+}
+
+function createPlaylistId(isTaken: (id: string) => boolean): string {
+  const baseId = globalThis.crypto?.randomUUID?.() ?? generateRandomString();
+  let id = baseId;
+  for (let suffix = 1; isTaken(id); suffix++) id = `${baseId}-${suffix}`;
+  return id;
 }
 
 function createStore(nuxtApp: ReturnType<typeof useNuxtApp>) {
@@ -125,16 +137,13 @@ function createStore(nuxtApp: ReturnType<typeof useNuxtApp>) {
   }
 
   function persist(next: SmartPlaylist[]) {
-    if (!key) throw new Error('A music server session is required.');
+    const activeKey = requireStorageKey();
 
     let updated = false;
     try {
-      if (localStorage.getItem(key) === storedRaw) {
-        const document = JSON.stringify({
-          playlists: next,
-          version: SMART_PLAYLIST_VERSION,
-        });
-        localStorage.setItem(key, document);
+      if (localStorage.getItem(activeKey) === storedRaw) {
+        const document = writeSmartPlaylistDocument(next);
+        localStorage.setItem(activeKey, document);
         storedRaw = document;
         updated = true;
       }
@@ -154,15 +163,56 @@ function createStore(nuxtApp: ReturnType<typeof useNuxtApp>) {
     storageError.value = null;
   }
 
+  function requireStorageKey(): string {
+    if (!key) throw new Error('A music server session is required.');
+    return key;
+  }
+
   function createPlaylist(input: SmartPlaylistInput): SmartPlaylist {
-    const baseId = globalThis.crypto?.randomUUID?.() ?? generateRandomString();
-    let id = baseId;
-    for (let suffix = 1; findPlaylist(id); suffix++) id = `${baseId}-${suffix}`;
+    const id = createPlaylistId((id) => !!findPlaylist(id));
     const playlist = parseSmartPlaylist({ ...input, id });
     if (!playlist) throw new Error('Invalid smart playlist configuration.');
+    writeSmartPlaylistExport([playlist]);
 
     persist([...playlists.value, playlist]);
     return readonly(playlist);
+  }
+
+  function exportPlaylists(id?: string): string {
+    requireStorageKey();
+    if (id !== undefined) {
+      const playlist = findPlaylist(id);
+      if (!playlist) throw new Error('Smart playlist was not found.');
+      return writeSmartPlaylistExport([playlist]);
+    }
+    return writeSmartPlaylistExport(playlists.value);
+  }
+
+  function importPlaylists(raw: string): readonly SmartPlaylist[] {
+    requireStorageKey();
+    const incoming = readSmartPlaylistImport(raw);
+    if (!incoming.length) return [];
+
+    const existingIds = new Set(playlists.value.map(({ id }) => id));
+    const reservedIds = new Set([
+      ...existingIds,
+      ...incoming.map(({ id }) => id),
+    ]);
+    const imported = incoming.map((playlist) => {
+      if (
+        !existingIds.has(playlist.id) &&
+        isValidPlaylistRouteId(playlist.id)
+      ) {
+        return playlist;
+      }
+
+      const id = createPlaylistId((candidate) => reservedIds.has(candidate));
+      reservedIds.add(id);
+      return { ...playlist, id };
+    });
+
+    persist([...playlists.value, ...imported]);
+    return readonly(imported);
   }
 
   function updatePlaylist(
@@ -173,6 +223,7 @@ function createStore(nuxtApp: ReturnType<typeof useNuxtApp>) {
     if (!prior) throw new Error('Smart playlist was not found.');
     const playlist = parseSmartPlaylist({ ...input, id });
     if (!playlist) throw new Error('Invalid smart playlist configuration.');
+    writeSmartPlaylistExport([playlist]);
 
     persist(
       playlists.value.map((entry) => (entry.id === id ? playlist : entry)),
@@ -222,6 +273,32 @@ function createStore(nuxtApp: ReturnType<typeof useNuxtApp>) {
   async function refreshPlaylist(id: string) {
     const playlist = findPlaylist(id);
     if (playlist) return await loadPlaylist(playlist, true);
+  }
+
+  async function loadPreviewCatalog(
+    query: SmartPlaylistQuery,
+  ): Promise<readonly SmartCatalogTrack[] | undefined> {
+    const initialGeneration = generation;
+    const includeReleaseDates = needsReleaseDates(query.rules);
+    let snapshot = await getCatalog(
+      includeReleaseDates,
+      false,
+      initialGeneration,
+    );
+    if (initialGeneration !== generation) return;
+    if (snapshot && snapshot.revision !== revision.value) {
+      snapshot = await getCatalog(
+        includeReleaseDates,
+        false,
+        initialGeneration,
+      );
+    }
+    if (
+      initialGeneration === generation &&
+      snapshot?.revision === revision.value
+    ) {
+      return snapshot.tracks;
+    }
   }
 
   async function loadPlaylist(playlist: SmartPlaylist, refresh: boolean) {
@@ -338,7 +415,7 @@ function createStore(nuxtApp: ReturnType<typeof useNuxtApp>) {
         const snapshot = {
           includeReleaseDates,
           revision: requestedRevision,
-          tracks,
+          tracks: Object.freeze(tracks),
         };
         if (requestedRevision === revision.value) publishCatalog(snapshot);
         return snapshot;
@@ -373,14 +450,28 @@ function createStore(nuxtApp: ReturnType<typeof useNuxtApp>) {
     catalogError: readonly(catalogError),
     createPlaylist,
     deletePlaylist,
+    exportPlaylists,
     getResult,
+    importPlaylists,
     loading: readonly(loading),
+    loadPreviewCatalog,
     openPlaylist,
     playlists: readonly(playlists),
     refreshPlaylist,
     storageError: readonly(storageError),
     updatePlaylist,
   };
+}
+
+function isValidPlaylistRouteId(id: string): boolean {
+  // The URL parser resolves dot segments even when used as route parameters.
+  if (id === '.' || id === '..') return false;
+  try {
+    encodeURIComponent(id);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function needsReleaseDates(rule: SmartRule): boolean {

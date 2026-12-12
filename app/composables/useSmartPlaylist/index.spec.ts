@@ -4,6 +4,11 @@ import type { SmartCatalogTrack } from '../useSmartPlaylistCatalog';
 import type { SmartPlaylistInput } from './storage';
 
 import { useSmartPlaylist } from './index';
+import {
+  MAX_SMART_PLAYLIST_IMPORT_BYTES,
+  MAX_SMART_PLAYLIST_IMPORT_COUNT,
+  MAX_SMART_PLAYLIST_IMPORT_RULES,
+} from './storage';
 
 const loadCatalogMock = vi.hoisted(() => vi.fn());
 
@@ -141,6 +146,193 @@ describe('useSmartPlaylist', () => {
     expect(localStorage.key(0)).toBe(storageKey);
   });
 
+  it('exports only the current account and restores a clean document in another account', () => {
+    const service = useSmartPlaylist();
+    const playlist = service.createPlaylist(draft());
+    const exported = service.exportPlaylists();
+    expect(JSON.parse(exported)).toEqual(
+      JSON.parse(JSON.stringify({ playlists: [playlist], version: 1 })),
+    );
+
+    login('bob');
+    expect(JSON.parse(service.exportPlaylists())).toEqual({
+      playlists: [],
+      version: 1,
+    });
+    expect(service.importPlaylists(exported)).toEqual([playlist]);
+    useUser().clearUser();
+    login('bob');
+    expect(service.playlists.value).toEqual([playlist]);
+  });
+
+  it('preserves free IDs, regenerates collisions and strips fields outside the transfer contract', () => {
+    const service = useSmartPlaylist();
+    const original = service.createPlaylist(draft());
+    const setup = releaseDateDraft();
+    const incoming = {
+      ...setup,
+      apiKey: 'secret-key',
+      id: original.id,
+      name: 'Date rules',
+      query: {
+        ...setup.query,
+        rules: { ...setup.query.rules, token: 'secret-token' },
+      },
+    };
+    const imported = service.importPlaylists(
+      JSON.stringify({
+        playlists: [incoming, { ...draft(), id: 'preserved' }],
+        serverPassword: 'server-secret',
+        version: 1,
+      }),
+    );
+
+    expect(imported[0]).toMatchObject({ name: 'Date rules' });
+    expect(imported[0].id).not.toBe(original.id);
+    expect(imported[1].id).toBe('preserved');
+    expect(service.playlists.value).toEqual([original, ...imported]);
+    expect(service.exportPlaylists()).not.toMatch(
+      /secret-key|secret-token|server-secret/,
+    );
+  });
+
+  it.each([
+    ['broken JSON', '{'],
+    ['wrong version', JSON.stringify({ playlists: [], version: 2 })],
+    [
+      'invalid rule in a later playlist',
+      JSON.stringify({
+        playlists: [
+          { ...draft(), id: 'valid' },
+          {
+            ...draft(),
+            id: 'invalid',
+            query: { rules: { operator: 'unknown' } },
+          },
+        ],
+        version: 1,
+      }),
+    ],
+    [
+      'duplicate incoming ID',
+      JSON.stringify({
+        playlists: [
+          { ...draft(), id: 'duplicate' },
+          { ...draft(), id: 'duplicate' },
+        ],
+        version: 1,
+      }),
+    ],
+  ])(
+    'does not change existing configurations after importing %s',
+    (_label, data) => {
+      const service = useSmartPlaylist();
+      const original = service.createPlaylist(draft());
+      const previousDocument = localStorage.getItem(storageKey);
+
+      expect(() => service.importPlaylists(data)).toThrow();
+      expect(service.playlists.value).toEqual([original]);
+      expect(localStorage.getItem(storageKey)).toBe(previousDocument);
+    },
+  );
+
+  it('enforces UTF-8 byte size, playlist count and rule count limits', () => {
+    const service = useSmartPlaylist();
+    const draftPlaylist = { ...draft(), id: 'one' };
+    const oversized = 'é'.repeat(MAX_SMART_PLAYLIST_IMPORT_BYTES / 2);
+    const tooManyPlaylists = Array.from(
+      { length: MAX_SMART_PLAYLIST_IMPORT_COUNT + 1 },
+      (_, index) => ({ ...draftPlaylist, id: String(index) }),
+    );
+    const rules = Array.from(
+      { length: MAX_SMART_PLAYLIST_IMPORT_RULES },
+      () => ({
+        field: 'favorite',
+        operator: 'eq',
+        type: 'condition',
+        value: false,
+      }),
+    );
+    const write = (...playlists: object[]) =>
+      JSON.stringify({ playlists, version: 1 });
+
+    expect(() =>
+      service.importPlaylists(
+        write({ ...draftPlaylist, description: oversized }),
+      ),
+    ).toThrow('1 MiB');
+    expect(() => service.importPlaylists(write(...tooManyPlaylists))).toThrow(
+      '250 smart playlists',
+    );
+    expect(() =>
+      service.importPlaylists(
+        write({
+          ...draftPlaylist,
+          query: { rules: { ...draftPlaylist.query.rules, rules } },
+        }),
+      ),
+    ).toThrow('200 rule nodes');
+    expect(service.playlists.value).toEqual([]);
+    expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+
+  it('requires an active session to import or export', () => {
+    const service = useSmartPlaylist();
+    useUser().clearUser();
+    expect(() => service.exportPlaylists()).toThrow('session');
+    expect(() =>
+      service.importPlaylists('{"version":1,"playlists":[]}'),
+    ).toThrow('session');
+  });
+
+  it('regenerates imported IDs that cannot be used as URL path segments', () => {
+    const service = useSmartPlaylist();
+    const imported = service.importPlaylists(
+      JSON.stringify({
+        playlists: ['.', '..', '\ud800'].map((id) => ({ ...draft(), id })),
+        version: 1,
+      }),
+    );
+
+    expect(new Set(imported.map(({ id }) => id)).size).toBe(3);
+    for (const { id } of imported) {
+      expect(id).not.toMatch(/^\.{1,2}$/);
+      expect(() => encodeURIComponent(id)).not.toThrow();
+    }
+  });
+
+  it('refuses to export a local list over the transfer limits and allows repairing it', () => {
+    const service = useSmartPlaylist();
+    const savedPlaylists = Array.from(
+      { length: MAX_SMART_PLAYLIST_IMPORT_COUNT + 1 },
+      (_, index) => ({ ...draft(), id: String(index) }),
+    );
+    useUser().clearUser();
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ playlists: savedPlaylists, version: 1 }),
+    );
+    login();
+
+    expect(() => service.exportPlaylists()).toThrow('250 smart playlists');
+    expect(
+      JSON.parse(service.exportPlaylists(savedPlaylists[0].id)).playlists,
+    ).toHaveLength(1);
+    expect(service.playlists.value).toHaveLength(
+      MAX_SMART_PLAYLIST_IMPORT_COUNT + 1,
+    );
+    expect(service.deletePlaylist(savedPlaylists[0].id)).toBe(true);
+
+    const document = service.exportPlaylists();
+    expect(JSON.parse(document).playlists).toHaveLength(
+      MAX_SMART_PLAYLIST_IMPORT_COUNT,
+    );
+    login('bob');
+    expect(service.importPlaylists(document)).toHaveLength(
+      MAX_SMART_PLAYLIST_IMPORT_COUNT,
+    );
+  });
+
   it('reports corrupt storage and never exposes another session while restoring', () => {
     const service = useSmartPlaylist();
     service.createPlaylist(draft());
@@ -167,6 +359,14 @@ describe('useSmartPlaylist', () => {
     try {
       expect(() =>
         service.updatePlaylist(previous.id, { ...draft(), name: 'Unsaved' }),
+      ).toThrow();
+      expect(() =>
+        service.importPlaylists(
+          JSON.stringify({
+            playlists: [{ ...draft(), id: 'not-written' }],
+            version: 1,
+          }),
+        ),
       ).toThrow();
       expect(service.playlists.value).toEqual([previous]);
       expect(service.storageError.value).toBeTruthy();
@@ -263,6 +463,39 @@ describe('useSmartPlaylist', () => {
     expect(loadCatalogMock).toHaveBeenCalledWith(
       expect.objectContaining({ includeReleaseDates: true }),
     );
+  });
+
+  it('shares the preview catalog with saved playlists and reuses enriched snapshots', async () => {
+    const service = useSmartPlaylist();
+    const playlist = service.createPlaylist(draft(false));
+    const preview = releaseDateDraft().query;
+    const pending = Promise.withResolvers<SmartCatalogTrack[]>();
+    loadCatalogMock.mockReturnValueOnce(pending.promise);
+
+    const first = service.loadPreviewCatalog(preview);
+    const open = service.openPlaylist(playlist.id);
+    pending.resolve([track('preview')]);
+
+    expect(await first).toEqual([track('preview')]);
+    expect(await open).toEqual([track('preview')]);
+    expect(await service.loadPreviewCatalog(preview)).toEqual([
+      track('preview'),
+    ]);
+    expect(loadCatalogMock).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ includeReleaseDates: true }),
+    );
+  });
+
+  it('drops a preview from a previous session', async () => {
+    const service = useSmartPlaylist();
+    const pending = Promise.withResolvers<SmartCatalogTrack[]>();
+    loadCatalogMock.mockReturnValueOnce(pending.promise);
+    const preview = service.loadPreviewCatalog(draft().query);
+    await vi.waitFor(() => expect(loadCatalogMock).toHaveBeenCalledTimes(1));
+    login('bob');
+    pending.resolve([track('previous-account')]);
+
+    expect(await preview).toBeUndefined();
   });
 
   it('does not expose results of the old query after a new criterion needs enrichment', async () => {
