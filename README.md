@@ -61,6 +61,7 @@ npm.cmd run build
 - [Доступность полей в Navidrome](docs/smart-playlists/catalog.md)
 - [Движок правил](docs/smart-playlists/rule-engine.md)
 - [Состояние и хранение](docs/smart-playlists/storage.md)
-- [OpenSpec: proposal, design, спецификация и задачи](openspec/changes/smart-playlists)
+- [Основная спецификация Smart Playlists](openspec/specs/smart-playlists/spec.md)
+- [Архив OpenSpec: proposal, design и задачи](openspec/changes/archive/2026-12-13-smart-playlists)
 
-Из 14 задач OpenSpec выполнено 13. Финальный шаг — синхронизация основной спецификации и архивирование изменения после приёмки.
+Все 14 задач OpenSpec выполнены. Утверждённые требования перенесены в основную спецификацию, изменение архивировано после приёмки.
