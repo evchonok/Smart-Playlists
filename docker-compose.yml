@@ -1,7 +1,8 @@
 services:
   subsonic-player:
     container_name: subsonic-player
-    image: vd39/subsonic-player:latest
+    build: .
+    image: smart-playlists:local
     ports:
       - '3000:3000'
     restart: unless-stopped
