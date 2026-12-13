@@ -188,10 +188,24 @@ test('edits nested rules, persists, exports, imports, queues, plays and deletes 
     operator: 'gt',
     value: '600',
   });
-  await ruleRows(nested)
-    .last()
-    .getByTitle('Drag to reorder')
-    .dragTo(ruleRows(nested).first().getByTitle('Drag to reorder'));
+  await nested.evaluate((group) => {
+    const handles = group.querySelectorAll('[title="Drag to reorder"]');
+    if (handles.length !== 2) throw new Error('Expected two rule handles');
+    const dataTransfer = new DataTransfer();
+    handles[1].dispatchEvent(
+      new DragEvent('dragstart', { bubbles: true, dataTransfer }),
+    );
+    handles[0].dispatchEvent(
+      new DragEvent('dragover', {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer,
+      }),
+    );
+    handles[0].dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }),
+    );
+  });
   await expect(
     ruleRows(nested).first().getByLabel('Value', { exact: true }),
   ).toHaveValue('Jazz');
@@ -246,7 +260,7 @@ test('edits nested rules, persists, exports, imports, queues, plays and deletes 
   await page.getByRole('button', { exact: true, name: 'Play' }).click();
   await stream;
   await expect(
-    page.getByRole('button', { name: 'Pause current track' }),
+    page.getByRole('button', { name: 'Pause current track' }).last(),
   ).toBeVisible();
 
   await page.getByRole('link', { name: 'All smart playlists' }).click();

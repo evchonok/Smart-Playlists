@@ -5,7 +5,9 @@ import type { SmartPlaylistInput } from '@/composables/useSmartPlaylist/storage'
 
 import SmartPlaylistCreator from '@/components/smartPlaylist/SmartPlaylistCreator.vue';
 import SmartPlaylistEditor from '@/components/smartPlaylist/SmartPlaylistEditor.vue';
+import TracklistMixed from '@/components/tracklist/TracklistMixed.vue';
 import ButtonLink from '@/components/ui/ButtonLink.vue';
+import GridWrapper from '@/components/ui/GridWrapper.vue';
 import HeaderWithAction from '@/components/ui/HeaderWithAction.vue';
 import { useSmartPlaylist } from '@/composables/useSmartPlaylist';
 import { MAX_SMART_PLAYLIST_IMPORT_BYTES } from '@/composables/useSmartPlaylist/storage';
@@ -43,6 +45,7 @@ const selected = computed(() =>
   playlists.value.find((playlist) => playlist.id === id.value),
 );
 const tracks = computed(() => (id.value ? getResult(id.value) : undefined));
+const visibleTracks = computed(() => playbackTracks().slice(0, 100));
 
 useHead({
   title: () =>
@@ -181,11 +184,17 @@ async function update(input: SmartPlaylistInput) {
   </HeaderWithAction>
 
   <div class="workspace">
-    <p v-if="storageError" role="alert">{{ storageError }}</p>
-    <p v-if="actionError && actionError !== storageError" role="alert">
+    <p v-if="storageError" class="message error" role="alert">
+      {{ storageError }}
+    </p>
+    <p
+      v-if="actionError && actionError !== storageError"
+      class="message error"
+      role="alert"
+    >
       {{ actionError }}
     </p>
-    <p v-if="notice" role="status">{{ notice }}</p>
+    <p v-if="notice" class="message" role="status">{{ notice }}</p>
 
     <template v-if="!id">
       <SmartPlaylistCreator
@@ -194,41 +203,75 @@ async function update(input: SmartPlaylistInput) {
         @save="create"
       />
       <template v-else>
-        <div class="actions">
-          <label>
-            Import JSON
-            <input
-              accept=".json,application/json"
-              :disabled="importing"
-              type="file"
-              @change="importJson"
-            />
-          </label>
-          <ButtonLink
-            :disabled="!playlists.length"
-            showText
-            @click="exportJson()"
-            >Export JSON</ButtonLink
-          >
-        </div>
-        <ul v-if="playlists.length" class="entries">
-          <li v-for="playlist in playlists" :key="playlist.id">
+        <div class="libraryToolbar">
+          <p class="muted">
+            Build playlists from the music already in your library.
+          </p>
+          <div class="actions">
+            <label class="importButton">
+              Import JSON
+              <input
+                accept=".json,application/json"
+                :disabled="importing"
+                type="file"
+                @change="importJson"
+              />
+            </label>
             <ButtonLink
-              is="nuxt-link"
-              :icon="IconSparkles"
+              :disabled="!playlists.length"
               showText
-              :to="`/smart-playlists/${encodeURIComponent(playlist.id)}`"
-              >{{ playlist.name }}</ButtonLink
+              @click="exportJson()"
+              >Export JSON</ButtonLink
             >
-            <p v-if="playlist.description">{{ playlist.description }}</p>
-          </li>
-        </ul>
-        <p v-else-if="mounted && !storageError">No smart playlists yet.</p>
+          </div>
+        </div>
+        <GridWrapper
+          v-if="playlists.length"
+          desktopColumns="2"
+          mobileColumns="1"
+          tabletColumns="2"
+        >
+          <NuxtLink
+            v-for="playlist in playlists"
+            :key="playlist.id"
+            class="playlistCard"
+            :to="`/smart-playlists/${encodeURIComponent(playlist.id)}`"
+          >
+            <span class="playlistArtwork"><IconSparkles :size="36" /></span>
+            <span class="playlistCardText">
+              <strong>{{ playlist.name }}</strong>
+              <span v-if="playlist.description" class="muted">{{
+                playlist.description
+              }}</span>
+              <span class="smallFont muted">Smart playlist</span>
+            </span>
+          </NuxtLink>
+        </GridWrapper>
+        <div v-else-if="mounted && !storageError" class="emptyState">
+          <IconSparkles :size="48" />
+          <h2>No smart playlists yet.</h2>
+          <p class="muted">
+            Create one to find tracks by artist, genre, date, and more.
+          </p>
+        </div>
       </template>
     </template>
 
     <template v-else-if="selected">
-      <h2>{{ selected.name }}</h2>
+      <div class="playlistHero">
+        <div class="heroArtwork"><IconSparkles :size="64" /></div>
+        <div class="heroText">
+          <span class="smallFont muted">SMART PLAYLIST</span>
+          <h2>{{ selected.name }}</h2>
+          <p v-if="selected.description" class="muted">
+            {{ selected.description }}
+          </p>
+          <p v-if="tracks" class="smallFont muted" role="status">
+            {{ tracks.length }}
+            {{ tracks.length === 1 ? 'track' : 'tracks' }} in playlist.
+          </p>
+        </div>
+      </div>
       <SmartPlaylistEditor
         v-if="editing"
         :key="selected.id"
@@ -237,8 +280,17 @@ async function update(input: SmartPlaylistInput) {
         @save="update"
       />
       <template v-else>
-        <p v-if="selected.description">{{ selected.description }}</p>
-        <div class="actions">
+        <div class="actions playlistActions">
+          <ButtonLink
+            class="actionButton"
+            :disabled="!tracks?.length"
+            showText
+            @click="play()"
+            >Play</ButtonLink
+          >
+          <ButtonLink :disabled="!tracks?.length" showText @click="queue"
+            >Add to queue</ButtonLink
+          >
           <ButtonLink showText @click="editing = true">Edit</ButtonLink>
           <ButtonLink showText @click="exportJson(selected.id)"
             >Export this playlist</ButtonLink
@@ -262,30 +314,18 @@ async function update(input: SmartPlaylistInput) {
             @click="refreshPlaylist(selected.id)"
             >Refresh</ButtonLink
           >
-          <ButtonLink :disabled="!tracks?.length" showText @click="play()"
-            >Play</ButtonLink
-          >
-          <ButtonLink :disabled="!tracks?.length" showText @click="queue"
-            >Add to queue</ButtonLink
-          >
         </div>
 
         <p v-if="loading" role="status">Loading catalog…</p>
         <p v-if="catalogError" role="alert">{{ catalogError }}</p>
         <template v-if="tracks">
-          <p role="status">
-            {{ tracks.length }}
-            {{ tracks.length === 1 ? 'track' : 'tracks' }} in playlist.
+          <div v-if="!tracks.length" class="emptyState">
+            No tracks match these rules.
+          </div>
+          <TracklistMixed v-else :tracks="visibleTracks" @playTrack="play" />
+          <p v-if="tracks.length > 100" class="muted">
+            Showing the first 100 tracks.
           </p>
-          <p v-if="!tracks.length">No tracks match these rules.</p>
-          <ol v-else>
-            <li v-for="(track, index) in tracks.slice(0, 100)" :key="track.id">
-              <ButtonLink showText @click="play(index)">{{
-                track.title
-              }}</ButtonLink>
-            </li>
-          </ol>
-          <p v-if="tracks.length > 100">Showing the first 100 tracks.</p>
         </template>
       </template>
     </template>
@@ -296,7 +336,7 @@ async function update(input: SmartPlaylistInput) {
 <style scoped>
 .workspace {
   display: grid;
-  gap: var(--default-space);
+  gap: var(--space-24);
   min-width: 0;
 }
 
@@ -307,15 +347,127 @@ async function update(input: SmartPlaylistInput) {
   align-items: center;
 }
 
-.entries {
-  display: grid;
-  gap: var(--default-space);
-  padding: 0;
-  list-style: none;
+.libraryToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  align-items: center;
+  justify-content: space-between;
 }
 
-.entries > li {
+.muted {
+  color: var(--secondary-font-color);
+}
+
+.importButton {
+  position: relative;
   padding: var(--default-space);
+  cursor: pointer;
+}
+
+.importButton input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.playlistCard {
+  display: flex;
+  gap: var(--space-16);
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-16);
+  color: inherit;
+  background: var(--track-background-color);
+  box-shadow: var(--box-shadow-medium);
+}
+
+.playlistCard:hover,
+.playlistCard:focus-visible {
+  background: var(--track-hover-background-color);
+}
+
+.playlistArtwork,
+.heroArtwork {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--theme-color);
+  background: var(--secondary-background-color);
+}
+
+.playlistArtwork {
+  width: 72px;
+  height: 72px;
+}
+
+.playlistCardText,
+.heroText {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.playlistCardText span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emptyState {
+  display: grid;
+  gap: var(--space-16);
+  justify-items: center;
+  padding: var(--space-40) var(--space-16);
+  color: var(--secondary-font-color);
+  text-align: center;
+}
+
+.playlistHero {
+  display: flex;
+  gap: var(--space-24);
+  align-items: end;
+  min-width: 0;
+  padding: var(--space-24);
+  background: var(--secondary-background-color);
+}
+
+.heroArtwork {
+  width: 160px;
+  height: 160px;
+  background: var(--background-color);
+  box-shadow: var(--box-shadow-medium);
+}
+
+.heroText h2 {
+  overflow-wrap: anywhere;
+}
+
+.playlistActions {
+  padding-bottom: var(--space-16);
   border-bottom: 1px solid var(--border-color);
+}
+
+.message {
+  padding: var(--space-12);
+  background: var(--secondary-background-color);
+}
+
+.error {
+  color: var(--error-color);
+}
+
+@media (width < 700px) {
+  .playlistHero {
+    align-items: center;
+    padding: var(--space-16);
+  }
+
+  .heroArtwork {
+    width: 80px;
+    height: 80px;
+  }
 }
 </style>

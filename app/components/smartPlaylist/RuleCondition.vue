@@ -221,25 +221,34 @@ function setValue(value: SmartRuleCondition['value']) {
 
 <style scoped>
 .condition {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--default-space);
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-12);
+  align-items: end;
 }
 
 label {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-8);
   min-width: 0;
+  color: var(--secondary-font-color);
 }
 
 input:not([type='checkbox']),
 select {
-  width: min(100%, 12rem);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-8) var(--space-12);
+  color: var(--body-font-color);
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-small);
 }
 
 .negated {
   display: flex;
+  gap: var(--space-8);
   align-items: center;
+  min-height: 40px;
 }
 </style>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { IconGripVertical } from '@tabler/icons-vue';
+
 import type { SmartRule, SmartRuleGroup } from '@/utils/smartPlaylist/types';
 
 import ButtonLink from '@/components/ui/ButtonLink.vue';
@@ -52,7 +54,7 @@ function startDrag(index: number, event: DragEvent) {
 <template>
   <fieldset class="ruleGroup">
     <legend>{{ depth ? 'Rule group' : 'Rules' }}</legend>
-    <div class="groupControls">
+    <div class="groupControls groupHeading">
       <label>
         Match
         <select
@@ -100,8 +102,8 @@ function startDrag(index: number, event: DragEvent) {
             title="Drag to reorder"
             @dragend.stop="dragged = undefined"
             @dragstart.stop="startDrag(index, $event)"
-            >⠿</span
-          >
+            ><IconGripVertical class="gripIcon" :size="18"
+          /></span>
           <ButtonLink
             :disabled="index === 0"
             showText
@@ -151,35 +153,85 @@ function startDrag(index: number, event: DragEvent) {
 <style scoped>
 .ruleGroup {
   min-width: 0;
-  padding: var(--default-space);
+  padding: var(--space-24);
   margin: 0;
+  background: var(--track-background-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-large);
+  box-shadow: var(--box-shadow-small);
+}
+
+.ruleGroup legend {
+  padding: 0 var(--space-8);
+  font-size: 1.15rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.ruleGroup .ruleGroup {
+  background: var(--secondary-background-color);
+  box-shadow: none;
 }
 
 .groupControls,
 .ruleControls {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--default-space);
+  gap: var(--space-12);
   align-items: center;
+}
+
+.groupControls {
+  padding-top: var(--space-12);
+}
+
+.groupHeading {
+  padding: 0 0 var(--space-16);
+}
+
+.groupControls label {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.groupControls select {
+  min-height: 38px;
+  padding: var(--space-8) var(--space-12);
+  color: inherit;
+  background: var(--secondary-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-small);
 }
 
 .rules {
   display: grid;
-  gap: var(--default-space);
+  gap: var(--space-12);
   padding: 0;
   list-style: none;
 }
 
 .rule {
   min-width: 0;
-  padding: 0 var(--default-space) var(--default-space);
-  border-bottom: 1px solid var(--border-color);
+  padding: var(--space-12);
+  background: var(--secondary-background-color);
+  border-left: 2px solid var(--theme-color);
+}
+
+.ruleControls {
+  justify-content: flex-end;
+  margin-bottom: var(--space-8);
 }
 
 .dragHandle {
-  padding: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: auto;
+  color: var(--secondary-font-color);
   cursor: grab;
+}
+
+.gripIcon {
+  pointer-events: none;
 }
 </style>

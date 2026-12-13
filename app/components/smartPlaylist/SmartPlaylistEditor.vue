@@ -113,21 +113,40 @@ function setLimit(event: Event) {
 
 <template>
   <form class="editor" @submit.prevent="save">
-    <label class="stack">
-      Name
-      <input v-model="draft.name" required type="text" />
-    </label>
-    <label class="stack">
-      Description
-      <textarea v-model="draft.description" rows="2" />
-    </label>
-    <label>
-      <input v-model="draft.autoRefresh" type="checkbox" /> Refresh
-      automatically when opened
-    </label>
+    <div class="intro">
+      <h3>Details</h3>
+      <p>Give this playlist a name and choose when its tracks update.</p>
+    </div>
+    <div class="details">
+      <label class="stack">
+        Name
+        <input
+          v-model="draft.name"
+          placeholder="My smart playlist"
+          required
+          type="text"
+        />
+      </label>
+      <label class="stack">
+        Description
+        <textarea
+          v-model="draft.description"
+          placeholder="What belongs in this playlist?"
+          rows="2"
+        />
+      </label>
+      <label class="checkboxLabel">
+        <input v-model="draft.autoRefresh" type="checkbox" /> Refresh
+        automatically when opened
+      </label>
+    </div>
 
     <RuleBuilder v-model="draft.query.rules" />
 
+    <div class="intro">
+      <h3>Playback order</h3>
+      <p>Choose how matching tracks appear in the playlist.</p>
+    </div>
     <div class="settings">
       <label class="stack">
         Sort by
@@ -172,7 +191,7 @@ function setLimit(event: Event) {
       </li>
     </ul>
 
-    <div class="settings">
+    <div class="formActions">
       <ButtonLink
         :disabled="loading || !!issues.length"
         showText
@@ -189,7 +208,11 @@ function setLimit(event: Event) {
       <ButtonLink showText @click="emit('cancel')">Cancel</ButtonLink>
     </div>
 
-    <section v-if="triedPreview" aria-label="Playlist preview" class="stack">
+    <section
+      v-if="triedPreview"
+      aria-label="Playlist preview"
+      class="previewPanel stack"
+    >
       <h3>Preview</h3>
       <p v-if="loading" role="status">Loading catalog…</p>
       <p v-if="catalogError" role="alert">{{ catalogError }}</p>
@@ -205,9 +228,10 @@ function setLimit(event: Event) {
           {{ matches.length === 1 ? 'track matches' : 'tracks match' }}.
         </p>
         <p v-if="!matches.length">No tracks match these rules.</p>
-        <ol v-else>
-          <li v-for="track in previewTracks" :key="track.id">
-            {{ track.title }}
+        <ol v-else class="previewList">
+          <li v-for="(track, index) in previewTracks" :key="track.id">
+            <span class="previewIndex">{{ index + 1 }}</span>
+            <span>{{ track.title }}</span>
           </li>
         </ol>
         <p v-if="matches.length > previewTracks.length">
@@ -232,30 +256,101 @@ function setLimit(event: Event) {
 .editor,
 .stack {
   display: grid;
-  gap: var(--default-space);
   min-width: 0;
 }
 
+.editor {
+  gap: var(--space-24);
+  max-width: 960px;
+}
+
+.stack {
+  gap: var(--space-8);
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.intro p {
+  color: var(--secondary-font-color);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  background: var(--track-background-color);
+  box-shadow: var(--box-shadow-small);
+}
+
 .settings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--default-space);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-16);
   align-items: flex-end;
 }
 
 input:not([type='checkbox']),
 select,
 textarea {
+  width: 100%;
   max-width: 100%;
-  padding: 0.35rem 0.5rem;
+  min-height: 42px;
+  padding: var(--space-12);
   color: inherit;
-  background-color: var(--background-color);
+  background-color: var(--secondary-background-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-medium);
+  border-radius: var(--border-radius-small);
 }
 
 textarea {
   resize: vertical;
+}
+
+.checkboxLabel,
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  align-items: center;
+}
+
+.checkboxLabel {
+  color: var(--secondary-font-color);
+}
+
+.formActions {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--border-color);
+}
+
+.previewPanel {
+  gap: var(--space-16);
+  padding: var(--space-24);
+  background: var(--track-background-color);
+}
+
+.previewList {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.previewList li {
+  display: flex;
+  gap: var(--space-16);
+  padding: var(--space-12);
+}
+
+.previewList li:nth-child(odd) {
+  background: var(--hover-selected-color);
+}
+
+.previewIndex {
+  min-width: 2rem;
+  color: var(--secondary-font-color);
 }
 
 .validation {
